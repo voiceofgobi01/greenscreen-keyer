@@ -1,0 +1,44 @@
+GREEN-SCREEN KEYER: SETUP ON YOUR PC (one time, about 20 minutes)
+
+This is a Claude skill: once it is installed, Claude does the green-screen keying for you, the same way it is
+done in the studio. Everything runs on your PC; nothing is uploaded.
+
+What you need
+- Claude Code: the Claude desktop app (Code tab) or the claude command in a terminal, signed in to your Claude account.
+  On Windows, Claude Code also needs Git for Windows (git-scm.com) installed.
+- The latest NVIDIA driver for your GPU (install or update it with the NVIDIA app).
+- About 4 GB of downloads for the setup, and free disk space for each job:
+  a 90-second vertical 4K clip needs about 35 GB.
+
+1. Put the skill in place
+   Unzip greenscreen-keyer-skill.zip. Move the folder "greenscreen-keyer" to:
+       C:\Users\<your name>\.claude\skills\greenscreen-keyer
+   (Make the .claude and skills folders if they are missing; in File Explorer turn on View > Show > Hidden items.)
+   SKILL.md must sit directly inside that greenscreen-keyer folder.
+
+2. Run the setup
+   Open PowerShell and run these two lines:
+       cd "$env:USERPROFILE\.claude\skills\greenscreen-keyer"
+       powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1
+   It installs Python 3.12 and FFmpeg if they are missing, the tool's own Python with GPU support, and the AI matte
+   weights. If Windows asks for permission to install, say yes. It ends with a "doctor" check.
+   Every line must say OK and the last line must say READY. If FFmpeg was just installed and shows FIX,
+   close PowerShell, open a new one and run the two lines again.
+
+3. Use it
+   Open Claude (restart it if it was already open, so it finds the new skill) and type, for example:
+       Remove the green screen from D:\Clips\interview.mp4
+   Claude checks your PC, makes a 6-second preview first, then the full version, checks the glasses, hair and
+   hands up close, and tells you when it is ready. Results go in a new folder next to the clip:
+       <name>_transparent_ProRes4444.mov   real transparency, original audio (easiest in Premiere)
+       <name>_fill.mp4 + <name>_matte.mp4  smaller pair for Track Matte Key
+       <name>_preview_on_grey_1080.mp4     quick check copy
+       READ_ME_for_editor.txt              Premiere steps
+       qc.json                             the automatic checks (must say PASS)
+
+Good habits
+- Give it the plain green clip, ideally the camera original, not an edited export or a WhatsApp copy.
+- One clip at a time: two at once are slower in total.
+- Do not add Ultra Key or a despill effect on top in Premiere; the green is already removed.
+- The _work folder inside the results holds the AI matte (about 10 GB per clip). Once the job is delivered you can
+  move it to another drive to free space.
